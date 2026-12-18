@@ -97,44 +97,44 @@ const FUR=['#b9814f','#c99a5b','#a5704a','#d0a06e','#9a7458','#c28455'];
 const SCARF=['#ff5d73','#3fb6ff','#ffd23f','#6fd47c','#a77bff','#ff9f43','#ff7ac8'];
 const BR=[[255,93,115],[255,166,77],[255,214,63],[110,214,120],[80,180,255],[170,120,255]];
 const SK=[['stop','Stop'],['float','Float'],['climb','Climb'],['hop','Hop'],['bridge','Bridge'],['dig','Dig'],['burrow','Burrow'],['tunnel','Tunnel']];
-const ABOUT={stop:'holds up its paws so the others turn around',float:'opens an umbrella for big drops',climb:'scrambles up tall walls',hop:'jumps at the next gap or wall',bridge:'builds rainbow stairs',dig:'digs straight down',burrow:'digs down at a slant',tunnel:'digs sideways through a hill'};
+const ABOUT={stop:'holds up its paws so the others turn around',float:'opens an umbrella for big drops',climb:'scrambles up tall walls',hop:'jumps over every gap and low wall',bridge:'builds rainbow stairs',dig:'digs straight down',burrow:'digs down at a slant',tunnel:'digs sideways through a hill'};
 const ICON={stop:'M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14',
  float:'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0',climb:'M7 21V3M17 21V3M7 8h10M7 13h10M7 18h10',hop:'M3 19C5 8 15 7 18 16M18 16l1.5-5M18 16l-5-1.5',
  bridge:'M3 20h5v-5h5v-5h5V5h3',dig:'M12 3v12M7 10l5 5 5-5M5 20h14',burrow:'M5 5l12 12M17 8v9H8',tunnel:'M3 12h12M11 7l5 5-5 5M20 4v16'};
 
 // Levels: g(x,y,w,h,type) fills terrain; type 1 = soft dirt, 2 = hard stone
 const LV=[
-{name:'Hello, marmots!',hint:'The marmots want to go home to their burrow. Watch them walk there! Try Stop: tap it, then tap a marmot to make it hold up its paws. Tap it again to let it go.',ent:[60,120],exit:[410,199],n:10,need:10,sk:{stop:2},sky:0,
+{name:'Hello, marmots!',hint:'The marmots want to go home to their burrow. Watch them walk there! Try Stop: tap it, then tap a marmot to make it hold up its paws. Tap it again to let it go.',ent:[60,120],exit:[410,199],n:10,need:8,sk:{stop:2},sky:0,
  build:g=>{g(0,200,480,70,1);g(150,196,110,4,1);g(170,192,70,4,1);g(190,188,30,4,1);g(0,120,6,80,2)}},
-{name:'Big drop',hint:'That cliff is too tall to jump! Pick Float and tap each marmot to give it an umbrella before it walks off the edge.',ent:[40,40],exit:[400,229],n:10,need:8,sk:{float:10},sky:0,
+{name:'Big drop',hint:'That cliff is too tall to jump! Pick Float and tap each marmot to give it an umbrella before it walks off the edge.',ent:[40,40],exit:[400,229],n:10,need:7,sk:{float:10},sky:0,
  build:g=>{g(0,90,200,12,1);g(0,230,480,40,1);g(0,40,6,50,2)}},
 {name:'Dig down',hint:'The burrow is under the floor. Pick Dig and tap a marmot to dig a hole for everyone.',ent:[240,100],exit:[440,199],n:10,need:8,sk:{dig:3},sky:1,
  build:g=>{g(100,150,280,24,1);g(94,100,6,74,2);g(380,100,6,74,2);g(0,200,480,70,1)}},
-{name:'Rainbow bridge',hint:'Splash! Build a bridge over the pond. Pick Bridge, then tap a marmot when it is close to the edge.',ent:[60,100],exit:[420,169],water:[[200,206,28,64]],n:10,need:10,sk:{bridge:4,stop:1},sky:0,
- build:g=>{g(0,170,200,100,1);g(228,170,252,100,1);g(0,100,6,70,2)}},
-{name:'Tunnel time',hint:'A big hill is in the way. Pick Tunnel and tap a marmot walking toward the hill.',ent:[60,120],exit:[420,199],n:10,need:10,sk:{tunnel:2},sky:1,
+{name:'Rainbow bridge',hint:'Splash! Build a bridge over the pond. Pick Bridge, then tap a marmot when it is close to the edge.',ent:[60,100],exit:[420,169],water:[[200,206,20,64]],n:10,need:8,sk:{bridge:4,stop:1},sky:0,
+ build:g=>{g(0,170,200,100,1);g(220,170,260,100,1);g(0,100,6,70,2)}},
+{name:'Tunnel time',hint:'A big hill is in the way. Pick Tunnel and tap a marmot walking toward the hill.',ent:[60,120],exit:[420,199],n:10,need:8,sk:{tunnel:3},sky:1,
  build:g=>{g(0,200,480,70,1);g(220,100,70,100,1);g(0,120,6,80,2)}},
-{name:'Up the wall',hint:'Stone is too hard to dig. Pick Climb and tap marmots to give them climbing helmets. They will scramble right up the wall!',ent:[60,120],exit:[420,149],n:10,need:8,sk:{climb:10},sky:0,
+{name:'Up the wall',hint:'Stone is too hard to dig. Pick Climb and tap marmots to give them climbing helmets. They will scramble right up the wall!',ent:[60,120],exit:[420,149],n:10,need:7,sk:{climb:10},sky:0,
  build:g=>{g(0,200,236,70,1);g(220,120,16,80,2);g(236,150,244,120,1);g(0,120,6,80,2)}},
-{name:'Hop it!',hint:'Pick Hop and tap a marmot. It will jump when it gets to the edge of the pond. Every marmot needs its own hop.',ent:[60,100],exit:[420,169],water:[[200,200,30,70]],n:10,need:8,sk:{hop:12},sky:1,
+{name:'Hop it!',hint:'Pick Hop and tap a marmot to give it green jumping shoes. It will jump right over the pond! Every marmot needs its own shoes.',ent:[60,100],exit:[420,169],water:[[200,200,30,70]],n:10,need:7,sk:{hop:10},sky:1,
  build:g=>{g(0,170,200,100,1);g(230,170,250,100,1);g(0,100,6,70,2)}},
-{name:'Burrow down',hint:'Marmots love to burrow! Pick Burrow and tap a marmot in the middle of the hill. It will dig down at a slant to the low ground.',ent:[60,70],exit:[420,199],n:10,need:10,sk:{burrow:3},sky:2,
- build:g=>{g(0,120,250,150,1);g(244,100,6,20,2);g(250,200,230,70,1);g(0,232,480,38,2)}},
-{name:"Don't follow the front guy!",hint:'The front marmot bumps the hill, turns around and heads for the pond, and everyone follows! Use Stop to make a wall, then Tunnel through the hill.',ent:[240,90],exit:[440,179],water:[[0,232,120,38]],n:10,need:9,sk:{stop:2,tunnel:2},sky:2,
+{name:'Burrow down',hint:'Marmots love to burrow! Pick Burrow and tap a marmot walking toward the low ground. It will dig down at a slant and pop out the side of the hill.',ent:[150,70],exit:[420,199],n:10,need:8,sk:{burrow:4},sky:2,
+ build:g=>{g(0,120,250,150,1);g(100,90,6,30,2);g(215,95,6,25,2);g(250,200,230,70,1)}},
+{name:"Don't follow the front guy!",hint:'The front marmot bumps the hill, turns around and heads for the pond, and everyone follows! Use Stop to make a wall, then Tunnel through the hill.',ent:[240,90],exit:[440,179],water:[[0,232,120,38]],n:10,need:7,sk:{stop:2,tunnel:3},sky:2,
  build:g=>{g(120,180,240,90,1);g(330,110,40,70,1);g(360,180,120,90,1)}},
-{name:'Up, up, up!',hint:'The burrow is up high. Build a bridge up to each step. Start a bridge a few steps back from the wall.',ent:[60,150],exit:[440,199],n:10,need:10,sk:{bridge:5,stop:1},sky:1,
+{name:'Up, up, up!',hint:'The burrow is up high. Build a bridge up to each step. Start a bridge a few steps back from the wall.',ent:[60,150],exit:[440,199],n:10,need:8,sk:{bridge:6,stop:1},sky:1,
  build:g=>{g(0,220,480,50,1);g(240,210,240,20,1);g(360,200,120,20,1);g(0,150,6,70,2)}},
-{name:'Fence and pond',hint:'Hop each marmot over the stone fence, then build one bridge so everyone can cross the pond.',ent:[50,120],exit:[430,199],water:[[240,206,28,64]],n:10,need:8,sk:{hop:12,bridge:3,stop:1},sky:0,
+{name:'Fence and pond',hint:'Give marmots jumping shoes and they will hop over the fence and the pond too! You can also build a bridge over the pond.',ent:[50,120],exit:[430,199],water:[[240,206,28,64]],n:10,need:7,sk:{hop:10,bridge:3,stop:1},sky:0,
  build:g=>{g(0,200,240,70,1);g(150,186,8,14,2);g(268,200,212,70,1);g(0,120,6,80,2)}},
-{name:'Tower climb',hint:'Climb the tall tower. The other side is a big drop, so each climber needs an umbrella too!',ent:[60,140],exit:[420,209],n:10,need:6,sk:{climb:10,float:10},sky:2,
+{name:'Tower climb',hint:'Climb the tall tower. The other side is a big drop, so each climber needs an umbrella too!',ent:[60,140],exit:[420,209],n:10,need:5,sk:{climb:10,float:10},sky:2,
  build:g=>{g(0,210,480,60,1);g(220,90,20,120,2);g(0,140,6,70,2)}},
-{name:'Down and across',hint:'Burrow down off the high hill, then build a bridge across the pond.',ent:[50,60],exit:[440,199],water:[[320,206,28,64]],n:10,need:9,sk:{burrow:3,bridge:3,stop:1},sky:1,
- build:g=>{g(0,110,200,160,1);g(194,90,6,20,2);g(200,200,120,70,1);g(348,200,132,70,1);g(0,240,480,30,2)}},
-{name:'The big trip',hint:'Use everything! Umbrellas for the drop, a bridge or hops for the pond, and a tunnel for the hill.',ent:[40,30],exit:[440,209],water:[[260,214,28,56]],n:10,need:8,sk:{float:10,hop:4,bridge:3,tunnel:2,stop:2},sky:2,
- build:g=>{g(0,70,150,10,1);g(0,210,260,60,1);g(288,210,192,60,1);g(360,140,40,70,1)}}
+{name:'Down and across',hint:'Burrow down off the high hill, then build a bridge across the pond. Stop can hold the others back while you build.',ent:[80,60],exit:[440,199],water:[[320,206,20,64]],n:10,need:6,sk:{burrow:4,bridge:4,stop:2},sky:1,
+ build:g=>{g(0,110,200,160,1);g(20,80,6,30,2);g(145,85,6,25,2);g(200,200,120,70,1);g(340,200,140,70,1)}},
+{name:'The big trip',hint:'Use everything! Umbrellas for the drop, a bridge or jumping shoes for the pond, and a tunnel for the hill.',ent:[40,30],exit:[440,209],water:[[260,214,20,56]],n:10,need:5,sk:{float:10,hop:10,bridge:3,tunnel:3,stop:2},sky:2,
+ build:g=>{g(0,70,150,10,1);g(0,210,260,60,1);g(280,210,200,60,1);g(360,140,40,70,1)}}
 ];
 
-let wig=new Set(),lv=0,L=null,crit=[],parts=[],spawned=0,saved=0,bonks=0,tick=0,nextSpawn=30,left={},sel=null,paused=false,fast=false,over=false,running=false,mute=false,px=-99,py=-99;
+let lastHome=0,wig=new Set(),lv=0,L=null,crit=[],parts=[],spawned=0,saved=0,bonks=0,tick=0,nextSpawn=30,left={},sel=null,paused=false,fast=false,over=false,running=false,mute=false,px=-99,py=-99;
 let best=[];try{best=JSON.parse(localStorage.getItem('marmot-stars')||'[]')||[]}catch(e){}
 
 /* ---------- terrain ---------- */
@@ -158,7 +158,7 @@ const inWater=(x,y)=>(L.water||[]).some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
 function load(i){
   lv=i;L=LV[i];mask.fill(0);
   L.build((x,y,w,h,t)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx>=0&&xx<W&&yy>=0&&yy<H)mask[yy*W+xx]=t});
-  colorize();crit=[];parts=[];spawned=0;saved=0;bonks=0;tick=0;nextSpawn=30;over=false;paused=false;fast=false;
+  colorize();crit=[];parts=[];spawned=0;saved=0;bonks=0;tick=0;nextSpawn=30;lastHome=0;over=false;paused=false;fast=false;
   left=Object.fromEntries(SK.map(([k])=>[k,L.sk[k]||0]));
   sel=(SK.find(([k])=>left[k]>0)||[null])[0];wig=new Set(newSkills(i));
   $('lvname').textContent=`Level ${i+1}: ${L.name}`;$('hint').textContent=L.hint;$('need').textContent=L.need;
@@ -169,8 +169,10 @@ function spawn(){crit.push({x:L.ent[0],y:L.ent[1],dir:1,s:'fall',fd:0,safe:true,
 function walk(c){
   for(const o of crit)if(o!==c&&o.s==='stop'&&Math.abs(o.y-c.y)<10){const d=o.x-c.x;if(d*c.dir>0&&Math.abs(d)<=4){c.dir*=-1;return}}
   const nx=c.x+c.dir;
+  if(c.hp&&c.s==='walk'){const wall=solid(nx,c.y)&&solid(nx,c.y-5)&&!solid(nx,c.y-19);let edge=true;for(let k=0;k<=5;k++)if(solid(nx,c.y+k))edge=false;
+    if(wall||edge){c.s='hop';c.go=true;c.vy=-2.6;c.ax=0;c.ay=0;c.top=c.y;sfx('hop');return}}
   if(solid(nx,c.y)){let h=1;while(h<=5&&solid(nx,c.y-h))h++;
-    if(h>5){if(c.cl&&c.s==='walk'){c.s='climb';c.t=0}else c.dir*=-1;return}
+    if(h>5){if(c.cl&&c.s==='walk'&&nx>=0&&nx<W){c.s='climb';c.t=0}else c.dir*=-1;return}
     c.x=nx;c.y-=h}
   else{c.x=nx;let d=0;while(d<4&&!solid(c.x,c.y+1)){c.y++;d++}if(!solid(c.x,c.y+1)){c.s='fall';c.fd=d}}}
 function fall(c){
@@ -181,16 +183,10 @@ function fall(c){
   if(c.y>H+6)bonk(c)}
 function climb(c){
   if(++c.t%2)return;
-  if(solid(c.x,c.y-11)){c.dir*=-1;c.s='fall';c.fd=0;return}
+  if(solid(c.x,c.y-11)||c.y<14){c.dir*=-1;c.s='fall';c.fd=0;return}
   c.y--;
   if(!solid(c.x+c.dir,c.y)){c.x+=c.dir;c.s='walk'}}
 function hop(c){
-  if(!c.go){
-    if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0;return}
-    const nx=c.x+c.dir,wall=solid(nx,c.y)&&solid(nx,c.y-5);
-    let edge=true;for(let k=0;k<=4;k++)if(solid(nx,c.y+k))edge=false;
-    if(!wall&&!edge)return walk(c);
-    c.go=true;c.vy=-2.6;c.ax=0;c.ay=0;c.top=c.y;sfx('hop')}
   c.vy+=.16;c.ax+=1.6;
   while(c.ax>=1){c.ax--;const nx=c.x+c.dir;if(!solid(nx,c.y)&&!solid(nx,c.y-6))c.x=nx}
   c.ay+=c.vy;
@@ -208,9 +204,10 @@ function dig(c){
 function burrow(c){
   if(++c.t%4)return;const d=c.dir;
   if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0;return}
-  for(let k=1;k<=4;k++)for(let dy=-10;dy<=1;dy++)if(get(c.x+d*k,c.y+dy)===2){c.s='walk';return}
-  for(let k=1;k<=4;k++)for(let dy=-10;dy<=1;dy++)if(clr(c.x+d*k,c.y+dy)&&Math.random()<.05)dirt(c.x+d*k,c.y+dy);
-  c.x+=d;c.y++;
+  const dn=!c.k,lo=dn?1:0;
+  for(let k=1;k<=4;k++)for(let dy=-3;dy<=lo;dy++)if(get(c.x+d*k,c.y+dy)===2){c.s='walk';return}
+  for(let k=1;k<=4;k++)for(let dy=-10;dy<=lo;dy++)if(clr(c.x+d*k,c.y+dy)&&Math.random()<.05)dirt(c.x+d*k,c.y+dy);
+  c.k=dn;c.x+=d;if(dn)c.y++;
   if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0}}
 function dirtAhead(c,n){for(let k=1;k<=n;k++)for(let dy=0;dy<=10;dy++)if(get(c.x+c.dir*k,c.y-dy)===1)return true;return false}
 function tunnel(c){
@@ -236,35 +233,35 @@ function upd(c){
     case 'walk':walk(c);break;case 'fall':fall(c);break;case 'climb':climb(c);break;case 'hop':hop(c);break;
     case 'dig':dig(c);break;case 'burrow':burrow(c);break;case 'tunnel':tunnel(c);break;case 'bridge':bridge(c);break;
     case 'shrug':if(++c.t>28)c.s='walk';break;
-    case 'stop':if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0}break;
+    case 'stop':if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0}else if(++c.t>600)c.s='walk';break;
     case 'bub':bub(c);break;case 'home':case 'gone':return}
   c.ph++;
   if(c.s==='bub'||c.s==='home'||c.s==='gone')return;
   if(inWater(c.x,c.y-1))return bonk(c);
   if((c.s==='walk'||c.s==='fall'||c.s==='hop'||c.s==='tunnel'&&!c.go)&&Math.abs(c.x-L.exit[0])<=3&&Math.abs(c.y-L.exit[1])<=6){
-    c.s='home';saved++;sfx('home');for(let i=0;i<4;i++)parts.push({x:L.exit[0],y:L.exit[1]-14,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2-.4,l:40,t:'heart'})}}
+    c.s='home';saved++;lastHome=tick;sfx('home');for(let i=0;i<4;i++)parts.push({x:L.exit[0],y:L.exit[1]-14,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2-.4,l:40,t:'heart'})}}
 function dirt(x,y){parts.push({x,y,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.4,l:22,t:'dirt'})}
 
 const GROUND=['walk','dig','tunnel','bridge','shrug','burrow'];
 function can(c,sk){if(!sk||!(left[sk]>0)||c.s==='home'||c.s==='bub'||c.s==='gone')return false;
-  if(sk==='float')return !c.fl;if(sk==='climb')return !c.cl;
-  return (GROUND.includes(c.s)||c.s==='hop'&&!c.go)&&c.s!==sk}
+  if(sk==='float')return !c.fl;if(sk==='climb')return !c.cl;if(sk==='hop')return !c.hp;
+  return GROUND.includes(c.s)&&c.s!==sk}
 function assign(c,sk){
   if(c.s==='stop'){c.s='walk';sfx('pop');return}
   if(!can(c,sk))return;
-  if(sk==='float')c.fl=true;else if(sk==='climb')c.cl=true;else{c.s=sk;c.t=0;c.b=0;c.go=false}
+  if(sk==='float')c.fl=true;else if(sk==='climb')c.cl=true;else if(sk==='hop')c.hp=true;else{c.s=sk;c.t=0;c.k=false;c.b=0;c.go=false}
   left[sk]--;wig.delete(sk);sfx('pop');skillsUI()}
-function pick(x,y){let b=null,bd=14*14;for(const c of crit){if(c.s==='home'||c.s==='bub'||c.s==='gone')continue;const dx=c.x-x,dy=c.y-5-y,d=dx*dx+dy*dy;if((c.s==='stop'||can(c,sel))&&d<bd){bd=d;b=c}}return b}
+function pick(x,y){let b=null,bd=16*16;for(const c of crit){if(c.s==='home'||c.s==='bub'||c.s==='gone')continue;const dx=c.x-x,dy=c.y-5-y,d=dx*dx+dy*dy;if((c.s==='stop'||can(c,sel))&&d<bd){bd=d;b=c}}return b}
 
 function step(){
   tick++;
-  if(spawned<L.n&&tick>=nextSpawn){spawn();nextSpawn=tick+(L.rate||45)}
+  if(spawned<L.n&&tick>=nextSpawn){spawn();nextSpawn=tick+(L.rate||55)}
   for(const c of crit)upd(c);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.t==='dirt')p.vy+=.12;else p.vy*=.96;p.l--}
   parts=parts.filter(p=>p.l>0);
   hud();
   const lost=crit.filter(c=>c.away).length;
-  if(!over&&(L.n-lost<L.need||spawned===L.n&&!crit.some(c=>!['home','stop','gone'].includes(c.s)))){over=true;setTimeout(()=>saved>=L.need?win():lose(),L.n-lost<L.need?1600:800)}}
+  if(!over&&(L.n-lost<L.need||spawned===L.n&&(!crit.some(c=>!['home','stop','gone'].includes(c.s))||saved>=L.need&&tick-lastHome>300))){over=true;setTimeout(()=>saved>=L.need?win():lose(),L.n-lost<L.need?1600:800)}}
 
 /* ---------- drawing ---------- */
 const SKY=[['#7fd3ff','#d9f4ff','#ffe066','#b5ecb5','#8fdca0'],['#ffb3c7','#ffe8c2','#fff1a8','#d5bdff','#b9a3f0'],['#8fa8ff','#e3d4ff','#fff6c9','#a6e8f5','#86cfe3']];
@@ -308,7 +305,7 @@ function drawCrit(c,hl){
   const d=s==='stop'||s==='bub'?0:c.dir,ex=d*1.2;
   // tail and feet
   ctx.fillStyle=c.fur;dot(-c.dir*4.3,-2.6+by,1.7,2.5);
-  ctx.fillStyle='#4a2f1f';const fo=walking?(st?.8:-.8):0;
+  ctx.fillStyle=c.hp?'#3ccf6a':'#4a2f1f';const fo=walking?(st?.8:-.8):0;
   if(air){dot(-1.6,-1.6,1.4,.9);dot(1.6,-1.6,1.4,.9)}else if(s!=='climb'){dot(-1.8+fo,-.8,1.5,1);dot(1.8-fo,-.8,1.5,1)}
   if(s==='stop'){ctx.strokeStyle=c.fur;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-3.4,-5);ctx.lineTo(-6.6,-9);ctx.moveTo(3.4,-5);ctx.lineTo(6.6,-9);ctx.stroke();ctx.fillStyle='#4a2f1f';dot(-6.6,-9,.9,.9);dot(6.6,-9,.9,.9);ctx.strokeStyle='#4a2f1f';ctx.lineWidth=.55}
   // ears
@@ -402,12 +399,13 @@ const DEMOS={
   if(t<3.7)return[mm(55.6,40+d,'dig',t)];
   if(t<4.3)return[mm(55.6,58+20*R(t,3.7,4.3),'fall',t)];
   return[mm(55.6+28*(t-4.3),78,'walk',t)]}},
- burrow:{P:7.4,home:[146,76],arrive:6.79,taps:[[2.1,52.8,36]],draw(t){dirtD(0,36,92,54);stoneD(88,22,4,14);dirtD(92,76,68,14);
-  const p=Math.min(38.2,Math.max(0,14*(t-2.1))),x=52.8+p,y=36+p;
+ burrow:{P:7.6,home:[146,76],arrive:6.93,taps:[[2.1,52.8,36]],draw(t){dirtD(0,36,92,54);stoneD(80,22,4,14);dirtD(92,76,68,14);
+  const p=Math.min(38.2,Math.max(0,16*(t-2.1))),x=52.8+p,y=36+p/2;
   if(p>0)dugD([0,36,92,54],()=>{ctx.beginPath();ctx.moveTo(48.8,24);ctx.lineTo(x+5,y-12);ctx.lineTo(x+5,y+1);ctx.lineTo(48.8,37);ctx.fill()});
   if(t<2.1)return[mm(-6+28*t,36,'walk',t)];
-  if(t<4.83)return[mm(x,y,'burrow',t)];
-  return[mm(91+28*(t-4.83),76,'walk',t)]}},
+  if(t<4.49)return[mm(x,y,'burrow',t)];
+  if(t<5)return[mm(92,55+21*R(t,4.49,5),'fall',t)];
+  return[mm(92+28*(t-5),76,'walk',t)]}},
  tunnel:{P:7.6,home:[146,70],arrive:7.0,taps:[[1.9,47.2,70]],draw(t){dirtD(0,70,160,20);dirtD(70,26,32,44);
   const x=t<2.68?-6+28*t:t<5.43?69+12*(t-2.68):102+28*(t-5.43);
   if(t>2.68)dugD([70,26,32,44],()=>ctx.fillRect(70,57,x-66,13));
