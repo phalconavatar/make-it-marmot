@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Make It Marmot</title>
-<meta name="claude:search" content="A cheerful puzzle game for kids where a line of marmots in colourful scarves drops from a cloud and follows whoever is in front. Pick a helper (Stop, Float, Climb, Hop, Bridge, Dig, Burrow or Tunnel) and tap a marmot to give it a job, then guide everyone to their cozy burrow. 14 levels with bright pixel landscapes, rainbow bridges and gentle bubbles instead of failures. A kid-friendly take on the lemmings-style genre.">
+<meta name="claude:search" content="A cheerful puzzle game for kids where a line of marmots in colourful scarves drops from a cloud and follows whoever is in front. Pick a helper (Stop, Float, Climb, Hop, Bridge, Dig, Burrow or Tunnel) and tap a marmot to give it a job, then guide everyone to their cozy burrow. 40 levels with bright pixel landscapes, rainbow bridges and gentle bubbles instead of failures. A kid-friendly take on the lemmings-style genre.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -31,8 +31,8 @@ canvas{display:block;width:100%;height:100%;cursor:pointer}
 .btn.alt{background:var(--card);color:var(--ink)}
 .btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--frame)}
 .btn:active,.sk:active,.ic:active,.lvb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--frame)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin:8px 0 2px}
-.lvb{font:inherit;display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:60px;border:3px solid var(--frame);border-radius:16px;background:var(--toy);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--frame)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:7px;margin:8px 0 2px}
+.lvb{font:inherit;display:flex;flex-direction:column;align-items:center;padding:4px 2px;min-height:54px;border:3px solid var(--frame);border-radius:16px;background:var(--toy);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--frame)}
 .lvb b{font-size:22px;line-height:1.1}
 .lvb:disabled{opacity:.5;cursor:default;justify-content:center;background:var(--card)}
 .stars{color:#f5a400;font-size:16px;letter-spacing:1px;line-height:1}
@@ -133,6 +133,52 @@ const LV=[
 {name:'The big trip',hint:'Use everything! Umbrellas for the drop, a bridge or jumping shoes for the pond, and a tunnel for the hill.',ent:[40,30],exit:[440,209],water:[[260,214,20,56]],n:10,need:5,sk:{float:10,hop:10,bridge:3,tunnel:3,stop:2},sky:2,
  build:g=>{g(0,70,150,10,1);g(0,210,260,60,1);g(280,210,200,60,1);g(360,140,40,70,1)}}
 ];
+// Mirrored copy of a level: same puzzle, but the marmots head left
+const MIR=(i,o)=>{const b=LV[i];return{...b,dir:-1,ent:[480-b.ent[0],b.ent[1]],exit:[480-b.exit[0],b.exit[1]],
+  water:(b.water||[]).map(([x,y,w,h])=>[480-x-w,y,w,h]),build:g=>b.build((x,y,w,h,t)=>g(480-x-w,y,w,h,t)),...o}};
+LV.push(
+{name:'Two ponds',hint:'Two ponds to cross! Build a bridge over each one. Stop can hold marmots back while you build.',ent:[60,110],exit:[430,189],water:[[150,196,20,74],[310,196,20,74]],n:10,need:6,sk:{bridge:5,stop:2},sky:0,
+ build:g=>{g(0,190,150,80,1);g(170,190,140,80,1);g(330,190,150,80,1);g(0,110,6,80,2)}},
+{name:'Hop, hop, hop',hint:'Fences and a pond! Give marmots jumping shoes and they will hop over everything.',ent:[50,120],exit:[430,199],water:[[300,206,24,64]],n:10,need:7,sk:{hop:10},sky:1,
+ build:g=>{g(0,200,300,70,1);g(324,200,156,70,1);g(120,186,8,14,2);g(220,186,8,14,2);g(0,120,6,80,2)}},
+MIR(1,{name:'Big drop, the other way',sky:2}),
+{name:'Tunnel twins',hint:'Two hills! Tunnel through the first one, then the second one.',ent:[60,120],exit:[430,199],n:10,need:7,sk:{tunnel:4},sky:0,
+ build:g=>{g(0,200,480,70,1);g(150,110,40,90,1);g(300,110,40,90,1);g(0,120,6,80,2)}},
+MIR(3,{name:'Bridge the other way',sky:1}),
+{name:'Umbrella steps',hint:'Lots of big drops! One umbrella keeps a marmot safe all the way down.',ent:[40,30],exit:[430,209],n:10,need:7,sk:{float:10},sky:2,
+ build:g=>{g(0,70,140,10,1);g(140,140,140,10,1);g(280,210,200,60,1);g(0,30,6,40,2)}},
+MIR(5,{name:'Up the wall, the other way',sky:1}),
+{name:'Climb and dig',hint:'Climb the stone wall, then dig a hole to get down to the burrow.',ent:[60,120],exit:[440,199],n:10,need:6,sk:{climb:10,dig:3},sky:0,
+ build:g=>{g(0,200,480,70,1);g(200,145,14,55,2);g(214,145,266,25,1);g(0,120,6,80,2)}},
+MIR(4,{name:'Tunnel the other way',sky:2}),
+{name:'Hop up the steps',hint:'Jumping shoes help marmots hop right up the steps!',ent:[60,150],exit:[440,183],n:10,need:7,sk:{hop:10},sky:1,
+ build:g=>{g(0,220,480,50,1);g(160,208,320,12,1);g(260,196,220,12,1);g(360,184,120,12,1);g(0,150,6,70,2)}},
+MIR(6,{name:'Hop it, the other way',sky:0}),
+{name:'Deep dig',hint:'Two floors to dig through! Dig a hole, then dig again on the next floor.',ent:[240,40],exit:[440,199],n:10,need:7,sk:{dig:5},sky:2,
+ build:g=>{g(100,90,280,20,1);g(94,50,6,60,2);g(380,50,6,60,2);g(60,145,360,20,1);g(54,115,6,50,2);g(420,115,6,50,2);g(0,200,480,70,1)}},
+MIR(7,{name:'Burrow the other way',sky:1}),
+{name:'Bridge or hop',hint:'A bridge or jumping shoes: you pick!',ent:[60,100],exit:[420,169],water:[[200,206,26,64]],n:10,need:7,sk:{bridge:3,hop:6},sky:0,
+ build:g=>{g(0,170,200,100,1);g(226,170,254,100,1);g(0,100,6,70,2)}},
+MIR(8,{name:'Front guy, the other way',sky:0}),
+{name:'Dig, then bridge',hint:'Dig down from the high floor, then build a bridge across the pond.',ent:[180,70],exit:[430,169],water:[[330,176,20,94]],n:10,need:6,sk:{dig:3,bridge:4,stop:2},sky:1,
+ build:g=>{g(60,120,240,24,1);g(54,80,6,64,2);g(300,80,6,64,2);g(0,170,330,100,1);g(350,170,130,100,1)}},
+MIR(9,{name:'Up, up, the other way',sky:2}),
+{name:'Hop the holes',hint:'Watch out for the holes! Jumping shoes or bridges get the marmots across.',ent:[50,100],exit:[440,179],n:10,need:7,sk:{hop:10,bridge:4},sky:0,
+ build:g=>{g(0,180,120,90,1);g(150,180,90,90,1);g(270,180,90,90,1);g(390,180,90,90,1);g(0,100,6,80,2)}},
+MIR(10,{name:'Fence and pond, the other way',sky:1}),
+{name:'Stone and soil',hint:'Tunnel through the soft hill or climb over it, then climb the hard stone wall.',ent:[60,120],exit:[430,199],n:10,need:6,sk:{tunnel:3,climb:10},sky:2,
+ build:g=>{g(0,200,480,70,1);g(140,145,40,55,1);g(280,150,12,50,2);g(0,120,6,80,2)}},
+MIR(11,{name:'Tower climb, the other way',sky:0}),
+{name:'Float, then dig',hint:'Float down from the high ledge, then dig through the floor.',ent:[40,20],exit:[440,199],n:10,need:6,sk:{float:10,dig:3},sky:1,
+ build:g=>{g(0,200,480,70,1);g(0,150,480,24,1);g(0,60,140,8,1);g(0,20,6,40,2)}},
+MIR(12,{name:'Down and across, the other way',sky:2}),
+{name:'Climb, then bridge',hint:'Climb the stone wall, then build a bridge over the pond.',ent:[60,120],exit:[440,159],water:[[372,166,24,104]],n:10,need:6,sk:{climb:10,bridge:4,stop:2},sky:0,
+ build:g=>{g(0,170,200,100,1);g(200,130,12,140,2);g(212,160,160,110,1);g(396,160,84,110,1);g(0,120,6,50,2)}},
+{name:'The long walk',hint:'A fence, a pond and a big hill. Jumping shoes get over the small things, and a tunnel gets through the hill.',ent:[40,120],exit:[430,199],water:[[200,206,22,64]],n:10,need:6,sk:{hop:10,tunnel:3,bridge:2,stop:2},sky:1,
+ build:g=>{g(0,200,200,70,1);g(222,200,258,70,1);g(110,186,8,14,2);g(300,120,40,80,1);g(0,120,6,80,2)}},
+MIR(13,{name:'The big trip home',hint:'The very last level! Use everything to get the marmots home.',sky:1})
+);
+
 
 let lastHome=0,wig=new Set(),lv=0,L=null,crit=[],parts=[],spawned=0,saved=0,bonks=0,tick=0,nextSpawn=30,left={},sel=null,paused=false,fast=false,over=false,running=false,mute=false,px=-99,py=-99;
 let best=[];try{best=JSON.parse(localStorage.getItem('marmot-stars')||'[]')||[]}catch(e){}
@@ -165,7 +211,7 @@ function load(i){
   drawBg();hud();skillsUI();ctrlUI()}
 
 /* ---------- marmots ---------- */
-function spawn(){crit.push({x:L.ent[0],y:L.ent[1],dir:1,s:'fall',fd:0,safe:true,fl:false,cl:false,t:0,ph:Math.random()*8|0,fur:FUR[spawned%FUR.length],sc:SCARF[spawned%SCARF.length],b:0,go:false});spawned++}
+function spawn(){crit.push({x:L.ent[0],y:L.ent[1],dir:L.dir||1,s:'fall',fd:0,safe:true,fl:false,cl:false,t:0,ph:Math.random()*8|0,fur:FUR[spawned%FUR.length],sc:SCARF[spawned%SCARF.length],b:0,go:false});spawned++}
 function walk(c){
   for(const o of crit)if(o!==c&&o.s==='stop'&&Math.abs(o.y-c.y)<10){const d=o.x-c.x;if(d*c.dir>0&&Math.abs(d)<=4){c.dir*=-1;return}}
   const nx=c.x+c.dir;
@@ -227,7 +273,7 @@ function bridge(c){
 function bonk(c){c.s='bub';c.t=0;c.go=false;c.bx=c.x;c.by=Math.min(c.y,H-4);bonks++;c.away=bonks>maxO();sfx('bonk');for(let i=0;i<8;i++)parts.push({x:c.x,y:c.by-5,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,l:20,t:'spark'})}
 function bub(c){c.t++;if(c.away){c.y-=1.2;c.x=c.bx+Math.sin(c.t/8)*4;if(c.y<-20)c.s='gone';return}const k=Math.min(1,c.t/70),e=k*k*(3-2*k);
   c.x=c.bx+(L.ent[0]-c.bx)*e+Math.sin(c.t/6)*2*(1-k);c.y=c.by+(L.ent[1]-c.by)*e;
-  if(c.t>=70){Object.assign(c,{x:L.ent[0],y:L.ent[1],s:'fall',fd:0,safe:true,dir:1})}}
+  if(c.t>=70){Object.assign(c,{x:L.ent[0],y:L.ent[1],s:'fall',fd:0,safe:true,dir:L.dir||1})}}
 function upd(c){
   switch(c.s){
     case 'walk':walk(c);break;case 'fall':fall(c);break;case 'climb':climb(c);break;case 'hop':hop(c);break;
