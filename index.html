@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Make It Marmot</title>
+<meta name="claude:search" content="A cheerful puzzle game for kids where a line of marmots in colourful scarves drops from a cloud and follows whoever is in front. Pick a helper (Stop, Float, Climb, Hop, Bridge, Dig, Burrow or Tunnel) and tap a marmot to give it a job, then guide everyone to their cozy burrow. 14 levels with bright pixel landscapes, rainbow bridges and gentle bubbles instead of failures. A kid-friendly take on the lemmings-style genre.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#3fb6ff,#0f1d45);--ink:light-dark(#14224f,#f2f5ff);--toy:light-dark(#ffd23f,#2a3f86);--frame:light-dark(#14224f,#070f2b);--card:light-dark(#fff,#1a2c66);--coral:#ff5d73}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.top{width:min(1040px,calc(100% - 24px));margin:0 auto;padding:16px 4px 10px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 16px}
+h1{margin:0;font-size:clamp(30px,5vw,48px);line-height:1.05;font-weight:700}
+.top p{margin:0;font-size:18px;font-weight:600}
+.toy{width:min(1040px,calc(100% - 24px));margin:0 auto 20px;background:var(--toy);border:4px solid var(--frame);border-radius:28px;padding:12px;box-shadow:0 8px 0 var(--frame)}
+.stage{position:relative;aspect-ratio:16/9;border:4px solid var(--frame);border-radius:18px;overflow:hidden;background:#7fd3ff;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:100%;cursor:pointer}
+.ov{position:absolute;inset:0;display:grid;place-items:center;background:rgba(20,34,79,.5);padding:12px;overflow:auto}
+.ov[hidden]{display:none}
+.card{background:var(--card);color:var(--ink);border:4px solid var(--frame);border-radius:22px;padding:16px 20px;max-width:580px;width:100%;text-align:center;box-shadow:0 6px 0 var(--frame)}
+.card h2{margin:0 0 6px;font-size:clamp(24px,4vw,36px);line-height:1.1}
+.card p{margin:0 0 12px}
+.kick{font-weight:600;color:var(--coral)}
+.row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{font:inherit;font-weight:700;font-size:18px;min-height:48px;padding:8px 22px;border:3px solid var(--frame);border-radius:999px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--frame)}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn:active,.sk:active,.ic:active,.lvb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--frame)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin:8px 0 2px}
+.lvb{font:inherit;display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:60px;border:3px solid var(--frame);border-radius:16px;background:var(--toy);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--frame)}
+.lvb b{font-size:22px;line-height:1.1}
+.stars{color:#f5a400;font-size:16px;letter-spacing:1px;line-height:1}
+.big{font-size:44px;line-height:1.1;margin-bottom:6px}
+.new{display:inline-block;background:var(--toy);border:2px solid var(--frame);border-radius:999px;padding:0 10px;font-weight:600;font-size:15px;margin:0 2px 4px}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:12px 2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.st{background:var(--card);border:3px solid var(--frame);border-radius:999px;padding:4px 14px;font-weight:600}
+.st b{font-size:20px}
+.oops b{color:var(--coral)}
+.ctrl{display:flex;gap:8px}
+.ic{width:48px;height:48px;border-radius:50%;border:3px solid var(--frame);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 var(--frame);padding:0}
+.ic.on{background:var(--coral);color:#fff}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.skills{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;margin-top:4px}
+.sk{position:relative;font:inherit;font-weight:700;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 2px 8px;min-height:74px;border:3px solid var(--frame);border-radius:18px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--frame)}
+.sk svg{width:28px;height:28px}
+.sk .n{position:absolute;top:-11px;right:-6px;min-width:28px;height:28px;border-radius:14px;background:var(--frame);color:#fff;font-size:15px;display:grid;place-items:center;padding:0 6px}
+.sk.sel{background:var(--coral);color:#fff;transform:translateY(2px);box-shadow:0 2px 0 var(--frame)}
+.sk:disabled{opacity:.45;cursor:default}
+.hint{margin:14px 4px 2px;font-size:17px;max-width:70ch}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+footer{text-align:center;padding:0 16px 24px;font-size:14px}
+@media(max-width:760px){.skills{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:16px}}
+@media(max-width:560px){.sk{font-size:13px;min-height:64px}.sk svg{width:24px;height:24px}.ic{width:44px;height:44px}}
+</style>
+</head>
+<body>
+<header class="top"><h1>Make It Marmot</h1><p id="lvname"></p></header>
+<main class="toy">
+  <div class="stage"><canvas id="cv" aria-label="Game field"></canvas><div id="ov" class="ov"></div></div>
+  <div class="bar">
+    <div class="stats"><span class="st"><b id="home">0</b> / <span id="need">10</span> home</span><span class="st oops"><b id="oops">0</b> / <span id="maxo">5</span> oops</span></div>
+    <div class="ctrl">
+      <button class="ic" id="bPause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+      <button class="ic" id="bFast" aria-label="Fast forward"><svg viewBox="0 0 24 24"><path d="M4 5l8 7-8 7zM12 5l8 7-8 7z"/></svg></button>
+      <button class="ic" id="bRestart" aria-label="Restart level"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button>
+      <button class="ic" id="bMenu" aria-label="Pick a level"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></button>
+      <button class="ic" id="bSound" aria-label="Sound on or off"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4zM16.5 9a4 4 0 0 1 0 6"/></svg></button>
+    </div>
+  </div>
+  <div id="skills" class="skills"></div>
+  <p id="hint" class="hint"></p>
+</main>
+<footer>Pick a helper, then tap a marmot. Tap a stopped marmot to let it walk again. Each level has 5 rescue bubbles for oopses. Keys: 1–8 pick a helper, Space pauses, F goes fast.</footer>
+
+<script>
+{
+const W=480,H=270,FALL=60;
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),ov=$('ov');
+const terr=document.createElement('canvas');terr.width=W;terr.height=H;const tctx=terr.getContext('2d');
+const bg=document.createElement('canvas'),bctx=bg.getContext('2d');
+const mask=new Uint8Array(W*H),img=tctx.createImageData(W,H);
+let dirty=true,S=2;
+const FUR=['#b9814f','#c99a5b','#a5704a','#d0a06e','#9a7458','#c28455'];
+const SCARF=['#ff5d73','#3fb6ff','#ffd23f','#6fd47c','#a77bff','#ff9f43','#ff7ac8'];
+const BR=[[255,93,115],[255,166,77],[255,214,63],[110,214,120],[80,180,255],[170,120,255]];
+const SK=[['stop','Stop'],['float','Float'],['climb','Climb'],['hop','Hop'],['bridge','Bridge'],['dig','Dig'],['burrow','Burrow'],['tunnel','Tunnel']];
+const ABOUT={stop:'holds up its paws so the others turn around',float:'opens an umbrella for big drops',climb:'scrambles up tall walls',hop:'jumps at the next gap or wall',bridge:'builds rainbow stairs',dig:'digs straight down',burrow:'digs down at a slant',tunnel:'digs sideways through a hill'};
+const ICON={stop:'M7 11V6a1.5 1.5 0 0 1 3 0v4M10 10V4.5a1.5 1.5 0 0 1 3 0V10M13 10V5.5a1.5 1.5 0 0 1 3 0V11M16 11V8a1.5 1.5 0 0 1 3 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-5-3l-2.5-4a1.5 1.5 0 0 1 2.5-1.6L7 14',
+ float:'M3 12a9 9 0 0 1 18 0zM12 12v6a2 2 0 0 1-4 0',climb:'M7 21V3M17 21V3M7 8h10M7 13h10M7 18h10',hop:'M3 19C5 8 15 7 18 16M18 16l1.5-5M18 16l-5-1.5',
+ bridge:'M3 20h5v-5h5v-5h5V5h3',dig:'M12 3v12M7 10l5 5 5-5M5 20h14',burrow:'M5 5l12 12M17 8v9H8',tunnel:'M3 12h12M11 7l5 5-5 5M20 4v16'};
+
+// Levels: g(x,y,w,h,type) fills terrain; type 1 = soft dirt, 2 = hard stone
+const LV=[
+{name:'Hello, marmots!',hint:'The marmots want to go home to their burrow. Watch them walk there! Try Stop: tap it, then tap a marmot to make it hold up its paws. Tap it again to let it go.',ent:[60,120],exit:[410,199],n:10,need:10,sk:{stop:2},sky:0,
+ build:g=>{g(0,200,480,70,1);g(150,196,110,4,1);g(170,192,70,4,1);g(190,188,30,4,1);g(0,120,6,80,2)}},
+{name:'Big drop',hint:'That cliff is too tall to jump! Pick Float and tap each marmot to give it an umbrella before it walks off the edge.',ent:[40,40],exit:[400,229],n:10,need:8,sk:{float:10},sky:0,
+ build:g=>{g(0,90,200,12,1);g(0,230,480,40,1);g(0,40,6,50,2)}},
+{name:'Dig down',hint:'The burrow is under the floor. Pick Dig and tap a marmot to dig a hole for everyone.',ent:[240,100],exit:[440,219],n:10,need:10,sk:{dig:3},sky:1,
+ build:g=>{g(100,150,280,40,1);g(94,100,6,90,2);g(380,100,6,90,2);g(0,220,480,50,1)}},
+{name:'Rainbow bridge',hint:'Splash! Build a bridge over the pond. Pick Bridge, then tap a marmot when it is close to the edge.',ent:[60,100],exit:[420,169],water:[[200,206,28,64]],n:10,need:10,sk:{bridge:4,stop:1},sky:0,
+ build:g=>{g(0,170,200,100,1);g(228,170,252,100,1);g(0,100,6,70,2)}},
+{name:'Tunnel time',hint:'A big hill is in the way. Pick Tunnel and tap a marmot walking toward the hill.',ent:[60,120],exit:[420,199],n:10,need:10,sk:{tunnel:2},sky:1,
+ build:g=>{g(0,200,480,70,1);g(220,100,70,100,1);g(0,120,6,80,2)}},
+{name:'Up the wall',hint:'Stone is too hard to dig. Pick Climb and tap marmots to give them climbing helmets. They will scramble right up the wall!',ent:[60,120],exit:[420,149],n:10,need:8,sk:{climb:10},sky:0,
+ build:g=>{g(0,200,236,70,1);g(220,120,16,80,2);g(236,150,244,120,1);g(0,120,6,80,2)}},
+{name:'Hop it!',hint:'Pick Hop and tap a marmot. It will jump when it gets to the edge of the pond. Every marmot needs its own hop.',ent:[60,100],exit:[420,169],water:[[200,200,30,70]],n:10,need:8,sk:{hop:12},sky:1,
+ build:g=>{g(0,170,200,100,1);g(230,170,250,100,1);g(0,100,6,70,2)}},
+{name:'Burrow down',hint:'Marmots love to burrow! Pick Burrow and tap a marmot in the middle of the hill. It will dig down at a slant to the low ground.',ent:[60,70],exit:[420,199],n:10,need:10,sk:{burrow:3},sky:2,
+ build:g=>{g(0,120,250,150,1);g(244,100,6,20,2);g(250,200,230,70,1);g(0,232,480,38,2)}},
+{name:"Don't follow the front guy!",hint:'The front marmot bumps the hill, turns around and heads for the pond, and everyone follows! Use Stop to make a wall, then Tunnel through the hill.',ent:[240,90],exit:[440,179],water:[[0,232,120,38]],n:10,need:9,sk:{stop:2,tunnel:2},sky:2,
+ build:g=>{g(120,180,240,90,1);g(330,110,40,70,1);g(360,180,120,90,1)}},
+{name:'Up, up, up!',hint:'The burrow is up high. Build a bridge up to each step. Start a bridge a few steps back from the wall.',ent:[60,150],exit:[440,199],n:10,need:10,sk:{bridge:5,stop:1},sky:1,
+ build:g=>{g(0,220,480,50,1);g(240,210,240,20,1);g(360,200,120,20,1);g(0,150,6,70,2)}},
+{name:'Fence and pond',hint:'Hop each marmot over the stone fence, then build one bridge so everyone can cross the pond.',ent:[50,120],exit:[430,199],water:[[240,206,28,64]],n:10,need:8,sk:{hop:12,bridge:3,stop:1},sky:0,
+ build:g=>{g(0,200,240,70,1);g(150,186,8,14,2);g(268,200,212,70,1);g(0,120,6,80,2)}},
+{name:'Tower climb',hint:'Climb the tall tower. The other side is a big drop, so each climber needs an umbrella too!',ent:[60,140],exit:[420,209],n:10,need:6,sk:{climb:10,float:10},sky:2,
+ build:g=>{g(0,210,480,60,1);g(220,90,20,120,2);g(0,140,6,70,2)}},
+{name:'Down and across',hint:'Burrow down off the high hill, then build a bridge across the pond.',ent:[50,60],exit:[440,199],water:[[320,206,28,64]],n:10,need:9,sk:{burrow:3,bridge:3,stop:1},sky:1,
+ build:g=>{g(0,110,200,160,1);g(194,90,6,20,2);g(200,200,120,70,1);g(348,200,132,70,1);g(0,240,480,30,2)}},
+{name:'The big trip',hint:'Use everything! Umbrellas for the drop, a bridge or hops for the pond, and a tunnel for the hill.',ent:[40,30],exit:[440,209],water:[[260,214,28,56]],n:10,need:8,sk:{float:10,hop:4,bridge:3,tunnel:2,stop:2},sky:2,
+ build:g=>{g(0,70,150,10,1);g(0,210,260,60,1);g(288,210,192,60,1);g(360,140,40,70,1)}}
+];
+
+let lv=0,L=null,crit=[],parts=[],spawned=0,saved=0,bonks=0,tick=0,nextSpawn=30,left={},sel=null,paused=false,fast=false,over=false,running=false,mute=false,px=-99,py=-99;
+let best=[];try{best=JSON.parse(localStorage.getItem('marmot-stars')||'[]')||[]}catch(e){}
+
+/* ---------- terrain ---------- */
+function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
+function get(x,y){x=Math.round(x);y=Math.round(y);if(x<0||x>=W)return 2;if(y<0||y>=H)return 0;return mask[y*W+x]}
+const solid=(x,y)=>get(x,y)>0;
+function put(x,y,t,c){x=Math.round(x);y=Math.round(y);if(x<0||x>=W||y<0||y>=H)return;const i=y*W+x,p=i*4;mask[i]=t;img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=t?255:0;dirty=true}
+function clr(x,y){if(get(x,y)===1){put(x,y,0,[0,0,0]);return true}return false}
+function colorize(){
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const i=y*W+x,t=mask[i],p=i*4;if(!t){img.data[p+3]=0;continue}
+    const r=hash(x,y);let c;
+    if(t===2){const e=y%8===0||(((y>>3)&1)?x%12===6:x%12===0);const v=e?112:142+r*20;c=[v-18,v-6,v+18]}
+    else{let air=false;for(let k=1;k<=3;k++)if(y-k>=0&&!mask[(y-k)*W+x])air=true;
+      c=air?[90+r*40,196+r*34,72+r*20]:r>0.95?[124,92,72]:[178+r*26,118+r*22,66+r*14]}
+    img.data[p]=c[0];img.data[p+1]=c[1];img.data[p+2]=c[2];img.data[p+3]=255}
+  dirty=true}
+const inWater=(x,y)=>(L.water||[]).some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
+
+/* ---------- level ---------- */
+function load(i){
+  lv=i;L=LV[i];mask.fill(0);
+  L.build((x,y,w,h,t)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx>=0&&xx<W&&yy>=0&&yy<H)mask[yy*W+xx]=t});
+  colorize();crit=[];parts=[];spawned=0;saved=0;bonks=0;tick=0;nextSpawn=30;over=false;paused=false;
+  left=Object.fromEntries(SK.map(([k])=>[k,L.sk[k]||0]));
+  sel=(SK.find(([k])=>left[k]>0)||[null])[0];
+  $('lvname').textContent=`Level ${i+1}: ${L.name}`;$('hint').textContent=L.hint;$('need').textContent=L.need;
+  drawBg();hud();skillsUI();ctrlUI()}
+
+/* ---------- marmots ---------- */
+function spawn(){crit.push({x:L.ent[0],y:L.ent[1],dir:1,s:'fall',fd:0,safe:true,fl:false,cl:false,t:0,ph:Math.random()*8|0,fur:FUR[spawned%FUR.length],sc:SCARF[spawned%SCARF.length],b:0,go:false});spawned++}
+function walk(c){
+  for(const o of crit)if(o!==c&&o.s==='stop'&&Math.abs(o.y-c.y)<10){const d=o.x-c.x;if(d*c.dir>0&&Math.abs(d)<=4){c.dir*=-1;return}}
+  const nx=c.x+c.dir;
+  if(solid(nx,c.y)){let h=1;while(h<=5&&solid(nx,c.y-h))h++;
+    if(h>5){if(c.cl&&c.s==='walk'){c.s='climb';c.t=0}else c.dir*=-1;return}
+    c.x=nx;c.y-=h}
+  else{c.x=nx;let d=0;while(d<4&&!solid(c.x,c.y+1)){c.y++;d++}if(!solid(c.x,c.y+1)){c.s='fall';c.fd=d}}}
+function fall(c){
+  const sp=c.fl&&c.fd>8?1:2;
+  for(let i=0;i<sp;i++){
+    if(solid(c.x,c.y+1)){if(c.fd>FALL&&!c.fl&&!c.safe)return bonk(c);c.s='walk';c.safe=false;return}
+    c.y++;c.fd++}
+  if(c.y>H+6)bonk(c)}
+function climb(c){
+  if(++c.t%2)return;
+  if(solid(c.x,c.y-11)){c.dir*=-1;c.s='fall';c.fd=0;return}
+  c.y--;
+  if(!solid(c.x+c.dir,c.y)){c.x+=c.dir;c.s='walk'}}
+function hop(c){
+  if(!c.go){
+    if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0;return}
+    const nx=c.x+c.dir,wall=solid(nx,c.y)&&solid(nx,c.y-5);
+    let edge=true;for(let k=0;k<=4;k++)if(solid(nx,c.y+k))edge=false;
+    if(!wall&&!edge)return walk(c);
+    c.go=true;c.vy=-2.6;c.ax=0;c.ay=0;c.top=c.y;sfx('hop')}
+  c.vy+=.16;c.ax+=1.6;
+  while(c.ax>=1){c.ax--;const nx=c.x+c.dir;if(!solid(nx,c.y)&&!solid(nx,c.y-6))c.x=nx}
+  c.ay+=c.vy;
+  while(c.ay<=-1){c.ay++;if(solid(c.x,c.y-11)){c.vy=0;c.ay=0;break}c.y--;c.top=Math.min(c.top,c.y)}
+  while(c.ay>=1){c.ay--;
+    if(solid(c.x,c.y+1)){if(c.y-c.top>FALL&&!c.fl)return bonk(c);c.s='walk';c.go=false;return}
+    c.y++}
+  if(c.y>H+6)bonk(c)}
+function dig(c){
+  if(++c.t%3)return;const y=c.y+1;let any=false;
+  for(let dx=-4;dx<=4;dx++){const m=get(c.x+dx,y);if(m===2&&Math.abs(dx)<2){c.s='walk';return}if(m===1)any=true}
+  if(!any){c.s='fall';c.fd=0;return}
+  for(let dx=-4;dx<=4;dx++)clr(c.x+dx,y);
+  if(Math.random()<.6)dirt(c.x+(Math.random()*8-4),y);c.y++}
+function burrow(c){
+  if(++c.t%4)return;const d=c.dir;
+  if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0;return}
+  for(let k=1;k<=4;k++)for(let dy=-10;dy<=1;dy++)if(get(c.x+d*k,c.y+dy)===2){c.s='walk';return}
+  for(let k=1;k<=4;k++)for(let dy=-10;dy<=1;dy++)if(clr(c.x+d*k,c.y+dy)&&Math.random()<.05)dirt(c.x+d*k,c.y+dy);
+  c.x+=d;c.y++;
+  if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0}}
+function dirtAhead(c,n){for(let k=1;k<=n;k++)for(let dy=0;dy<=10;dy++)if(get(c.x+c.dir*k,c.y-dy)===1)return true;return false}
+function tunnel(c){
+  if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0;return}
+  if(!c.go){if(dirtAhead(c,6)){c.go=true;c.t=0}else{walk(c);return}}
+  if(++c.t%2)return;const d=c.dir;
+  for(let k=1;k<=5;k++)for(let dy=0;dy<=10;dy++)if(get(c.x+d*k,c.y-dy)===2){c.s='walk';return}
+  for(let k=1;k<=5;k++)for(let dy=0;dy<=10;dy++)if(clr(c.x+d*k,c.y-dy)&&Math.random()<.04)dirt(c.x+d*k,c.y-dy);
+  c.x+=d;let dd=0;while(dd<3&&!solid(c.x,c.y+1)){c.y++;dd++}
+  if(!dirtAhead(c,10))c.s='walk'}
+function bridge(c){
+  if(++c.t%5)return;const d=c.dir;
+  for(let k=1;k<=3;k++)for(let dy=2;dy<=9;dy++)if(solid(c.x+d*k,c.y-dy)){c.s='walk';return}
+  for(let k=0;k<6;k++)if(get(c.x+d*k,c.y)===0)put(c.x+d*k,c.y,1,BR[c.b%6]);
+  c.b++;c.y--;c.x+=d*3;
+  if(c.b>=20){c.s='shrug';c.t=0}}
+function bonk(c){c.s='bub';c.t=0;c.go=false;c.bx=c.x;c.by=Math.min(c.y,H-4);bonks++;c.away=bonks>maxO();sfx('bonk');for(let i=0;i<8;i++)parts.push({x:c.x,y:c.by-5,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,l:20,t:'spark'})}
+function bub(c){c.t++;if(c.away){c.y-=1.2;c.x=c.bx+Math.sin(c.t/8)*4;if(c.y<-20)c.s='gone';return}const k=Math.min(1,c.t/70),e=k*k*(3-2*k);
+  c.x=c.bx+(L.ent[0]-c.bx)*e+Math.sin(c.t/6)*2*(1-k);c.y=c.by+(L.ent[1]-c.by)*e;
+  if(c.t>=70){Object.assign(c,{x:L.ent[0],y:L.ent[1],s:'fall',fd:0,safe:true,dir:1})}}
+function upd(c){
+  switch(c.s){
+    case 'walk':walk(c);break;case 'fall':fall(c);break;case 'climb':climb(c);break;case 'hop':hop(c);break;
+    case 'dig':dig(c);break;case 'burrow':burrow(c);break;case 'tunnel':tunnel(c);break;case 'bridge':bridge(c);break;
+    case 'shrug':if(++c.t>28)c.s='walk';break;
+    case 'stop':if(!solid(c.x,c.y+1)){c.s='fall';c.fd=0}break;
+    case 'bub':bub(c);break;case 'home':case 'gone':return}
+  c.ph++;
+  if(c.s==='bub'||c.s==='home'||c.s==='gone')return;
+  if(inWater(c.x,c.y-1))return bonk(c);
+  if((c.s==='walk'||c.s==='fall'||c.s==='hop'||c.s==='tunnel'&&!c.go)&&Math.abs(c.x-L.exit[0])<=3&&Math.abs(c.y-L.exit[1])<=6){
+    c.s='home';saved++;sfx('home');for(let i=0;i<4;i++)parts.push({x:L.exit[0],y:L.exit[1]-14,vx:(Math.random()-.5)*1.2,vy:-Math.random()*1.2-.4,l:40,t:'heart'})}}
+function dirt(x,y){parts.push({x,y,vx:(Math.random()-.5)*1.6,vy:-Math.random()*1.4,l:22,t:'dirt'})}
+
+const GROUND=['walk','dig','tunnel','bridge','shrug','burrow'];
+function can(c,sk){if(!sk||!(left[sk]>0)||c.s==='home'||c.s==='bub'||c.s==='gone')return false;
+  if(sk==='float')return !c.fl;if(sk==='climb')return !c.cl;
+  return (GROUND.includes(c.s)||c.s==='hop'&&!c.go)&&c.s!==sk}
+function assign(c,sk){
+  if(c.s==='stop'){c.s='walk';sfx('pop');return}
+  if(!can(c,sk))return;
+  if(sk==='float')c.fl=true;else if(sk==='climb')c.cl=true;else{c.s=sk;c.t=0;c.b=0;c.go=false}
+  left[sk]--;sfx('pop');skillsUI()}
+function pick(x,y){let b=null,bd=14*14;for(const c of crit){if(c.s==='home'||c.s==='bub'||c.s==='gone')continue;const dx=c.x-x,dy=c.y-5-y,d=dx*dx+dy*dy;if((c.s==='stop'||can(c,sel))&&d<bd){bd=d;b=c}}return b}
+
+function step(){
+  tick++;
+  if(spawned<L.n&&tick>=nextSpawn){spawn();nextSpawn=tick+(L.rate||45)}
+  for(const c of crit)upd(c);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;if(p.t==='dirt')p.vy+=.12;else p.vy*=.96;p.l--}
+  parts=parts.filter(p=>p.l>0);
+  hud();
+  const lost=crit.filter(c=>c.away).length;
+  if(!over&&(L.n-lost<L.need||spawned===L.n&&!crit.some(c=>!['home','stop','gone'].includes(c.s)))){over=true;setTimeout(()=>saved>=L.need?win():lose(),L.n-lost<L.need?1600:800)}}
+
+/* ---------- drawing ---------- */
+const SKY=[['#7fd3ff','#d9f4ff','#ffe066','#b5ecb5','#8fdca0'],['#ffb3c7','#ffe8c2','#fff1a8','#d5bdff','#b9a3f0'],['#8fa8ff','#e3d4ff','#fff6c9','#a6e8f5','#86cfe3']];
+function cloud(b,x,y,s){b.beginPath();for(const [a,c,r] of [[-10,2,6],[-3,-3,8],[6,-1,7],[12,3,5]]){b.moveTo(x+a*s+r*s,y+c*s);b.arc(x+a*s,y+c*s,r*s,0,7)}b.fill()}
+function drawBg(){
+  if(!L)return;bg.width=cv.width;bg.height=cv.height;const b=bctx,k=SKY[L.sky];b.setTransform(S,0,0,S,0,0);
+  const g=b.createLinearGradient(0,0,0,H);g.addColorStop(0,k[0]);g.addColorStop(1,k[1]);b.fillStyle=g;b.fillRect(0,0,W,H);
+  b.fillStyle=k[2];b.beginPath();b.arc(410,46,20,0,7);b.fill();
+  b.strokeStyle='rgba(120,80,20,.7)';b.lineWidth=1.2;b.lineCap='round';
+  b.beginPath();b.arc(404,44,1.5,Math.PI,0);b.moveTo(417.5,44);b.arc(416,44,1.5,Math.PI,0);b.moveTo(404,50);b.arc(410,49,6,.4,Math.PI-.4);b.stroke();
+  for(const [c,base,a1,a2] of [[k[3],160,24,7],[k[4],195,16,5]]){b.fillStyle=c;b.beginPath();b.moveTo(0,H);
+    for(let x=0;x<=W;x+=6)b.lineTo(x,base-Math.sin(x/70+base)*a1-Math.sin(x/23)*a2);b.lineTo(W,H);b.fill()}
+  b.fillStyle='rgba(255,255,255,.85)';for(const [x,y,s] of [[120,40,1.3],[260,26,1],[330,70,.8],[30,90,.7]])cloud(b,x,y,s)}
+function dot(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+function heart(x,y,s){ctx.beginPath();ctx.moveTo(x,y+s*.9);ctx.bezierCurveTo(x-s*1.6,y-s*.2,x-s*.7,y-s*1.4,x,y-s*.4);ctx.bezierCurveTo(x+s*.7,y-s*1.4,x+s*1.6,y-s*.2,x,y+s*.9);ctx.fill()}
+function drawExit(now){
+  const [x,y]=L.exit;ctx.save();ctx.translate(x,y+1);ctx.lineWidth=.6;ctx.strokeStyle='#3d5a2a';
+  ctx.beginPath();ctx.moveTo(7,-11);ctx.lineTo(7,-27);ctx.stroke();
+  ctx.fillStyle='#ff5d73';ctx.beginPath();ctx.moveTo(7,-27);const w=Math.sin(now/200)*1.2;ctx.quadraticCurveTo(11,-26+w,15,-25);ctx.lineTo(7,-22);ctx.fill();
+  ctx.fillStyle='#7cc85a';ctx.beginPath();ctx.ellipse(0,0,15,14,0,Math.PI,2*Math.PI);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#4f9a3a';ctx.beginPath();for(const a of [-10,-4,9]){ctx.moveTo(a,-6);ctx.lineTo(a-1,-9);ctx.moveTo(a+1,-6);ctx.lineTo(a+2,-9)}ctx.stroke();
+  ctx.fillStyle='#b07a4f';ctx.beginPath();ctx.moveTo(-5.5,0);ctx.lineTo(-5.5,-6);ctx.arc(0,-6,5.5,Math.PI,0);ctx.lineTo(5.5,0);ctx.fill();
+  ctx.fillStyle='#3b2a20';ctx.beginPath();ctx.moveTo(-4,0);ctx.lineTo(-4,-6);ctx.arc(0,-6,4,Math.PI,0);ctx.lineTo(4,0);ctx.fill();
+  ctx.fillStyle='#ffd23f';dot(-8.5,-5.5,1.4,1.4);
+  ctx.restore()}
+function drawEnt(){
+  const [x,y]=L.ent;ctx.save();ctx.translate(x,y-15);ctx.fillStyle='#fff';
+  for(const [a,b,r] of [[-12,2,6],[-5,-3,8],[5,-2,7],[12,3,5.5],[0,4,7]]){ctx.beginPath();ctx.arc(a,b,r,0,7);ctx.fill()}
+  ctx.strokeStyle='#4b3450';ctx.lineWidth=.7;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(-4,-1,1.5,0,Math.PI);ctx.moveTo(5.5,-1);ctx.arc(4,-1,1.5,0,Math.PI);ctx.moveTo(-2,3);ctx.arc(0,3,2,.3,Math.PI-.3);ctx.stroke();
+  ctx.fillStyle='rgba(255,120,150,.5)';dot(-8,1.5,1.4,.8);dot(8,1.5,1.4,.8);ctx.restore()}
+function drawCrit(c,hl){
+  const s=c.s;ctx.save();ctx.translate(c.x,c.y);
+  if(s==='bub'){const k=1+Math.sin(c.t/4)*.06;ctx.translate(0,-5);ctx.scale(k,1/k);ctx.translate(0,5)}
+  const walking=s==='walk'||(s==='tunnel'||s==='hop')&&!c.go,st=(c.ph>>2)&1,air=s==='hop'&&c.go;
+  let by=walking&&st?-.5:0;if(s==='dig'||s==='burrow'||s==='tunnel'&&c.go)by=((c.ph>>1)&1)*.6;
+  ctx.lineWidth=.55;ctx.strokeStyle='#4a2f1f';ctx.lineCap='round';
+  if(c.fl&&s==='fall'&&c.fd>8){ctx.beginPath();ctx.moveTo(0,-9);ctx.lineTo(0,-17);ctx.stroke();
+    ['#ff5d73','#ffd23f','#3fb6ff'].forEach((col,i)=>{ctx.fillStyle=col;ctx.beginPath();ctx.moveTo(0,-17);ctx.arc(0,-17,7,Math.PI+i*Math.PI/3,Math.PI+(i+1)*Math.PI/3);ctx.closePath();ctx.fill()})}
+  else if(c.fl&&s!=='bub'){ctx.strokeStyle='#ff5d73';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(-c.dir*3.6,-11);ctx.lineTo(-c.dir*3.2,-3);ctx.stroke();ctx.lineWidth=.55;ctx.strokeStyle='#4a2f1f'}
+  const d=s==='stop'||s==='bub'?0:c.dir,ex=d*1.2;
+  // tail and feet
+  ctx.fillStyle=c.fur;dot(-c.dir*4.3,-2.6+by,1.7,2.5);
+  ctx.fillStyle='#4a2f1f';const fo=walking?(st?.8:-.8):0;
+  if(air){dot(-1.6,-1.6,1.4,.9);dot(1.6,-1.6,1.4,.9)}else if(s!=='climb'){dot(-1.8+fo,-.8,1.5,1);dot(1.8-fo,-.8,1.5,1)}
+  if(s==='stop'){ctx.strokeStyle=c.fur;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-3.4,-5);ctx.lineTo(-6.6,-9);ctx.moveTo(3.4,-5);ctx.lineTo(6.6,-9);ctx.stroke();ctx.fillStyle='#4a2f1f';dot(-6.6,-9,.9,.9);dot(6.6,-9,.9,.9);ctx.strokeStyle='#4a2f1f';ctx.lineWidth=.55}
+  // ears
+  ctx.fillStyle=c.fur;for(const ax of [-2.8,2.8]){ctx.beginPath();ctx.arc(ax+d*.4,-9.4+by,1.4,0,7);ctx.fill();ctx.stroke()}
+  ctx.fillStyle='#f2a9a0';dot(-2.8+d*.4,-9.4+by,.6,.6);dot(2.8+d*.4,-9.4+by,.6,.6);
+  // body
+  ctx.fillStyle=c.fur;ctx.beginPath();ctx.ellipse(0,-5.2+by,4.4,5,0,0,7);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#f3dcb8';dot(d*.6,-4+by,2.7,3.1);
+  // face
+  ctx.fillStyle='#22203a';dot(ex-1.5,-7.1+by,.75,.9);dot(ex+1.5,-7.1+by,.75,.9);
+  ctx.fillStyle='#fff';dot(ex-1.3,-7.4+by,.28,.28);dot(ex+1.7,-7.4+by,.28,.28);
+  ctx.fillStyle='rgba(255,110,130,.45)';dot(ex-2.9,-5.2+by,.85,.5);dot(ex+2.9,-5.2+by,.85,.5);
+  ctx.fillStyle='#3b2a20';dot(ex*1.5,-5.7+by,.95,.65);
+  ctx.fillStyle='#fff';ctx.fillRect(ex*1.5-.65,-5.1+by,1.3,1.1);ctx.strokeStyle='#c9b9a8';ctx.lineWidth=.2;ctx.beginPath();ctx.moveTo(ex*1.5,-5.1+by);ctx.lineTo(ex*1.5,-4+by);ctx.stroke();
+  ctx.strokeStyle='#4a2f1f';ctx.lineWidth=.55;
+  // scarf
+  ctx.fillStyle=c.sc;ctx.fillRect(-4,-3.3+by,8,1.4);
+  ctx.beginPath();const sw=walking||air?Math.sin(c.ph/3)*.8:0;ctx.moveTo(-c.dir*3,-3+by);ctx.lineTo(-c.dir*6.4,-2.4+by+sw);ctx.lineTo(-c.dir*5.8,-1+by+sw);ctx.lineTo(-c.dir*2.6,-2+by);ctx.fill();
+  // helmet for climbers
+  if(c.cl){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,-8.8+by,3.4,Math.PI,2*Math.PI);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillRect(-4.2,-9.2+by,8.4,.9)}
+  // tools and poses
+  if(s==='climb'){ctx.fillStyle=c.fur;const a=st?1:-1;dot(c.dir*4.6,-8+a,1.1,1.1);dot(c.dir*4.6,-3-a,1.1,1.1);dot(c.dir*1.5,-.6,1.4,.9)}
+  if(s==='dig'){ctx.strokeStyle='#8a6a4a';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(2.5,-6);ctx.lineTo(.5,.5);ctx.stroke();ctx.fillStyle='#9aa3b5';dot(.4,1,1.4,.8)}
+  if(s==='burrow'){ctx.fillStyle=c.fur;dot(c.dir*4.4,-1.6+st,1.2,1);ctx.strokeStyle='#fff';ctx.lineWidth=.3;ctx.beginPath();ctx.moveTo(c.dir*5.2,-1.6+st);ctx.lineTo(c.dir*6.2,-.6+st);ctx.stroke()}
+  if(s==='tunnel'&&c.go){ctx.fillStyle=c.fur;ctx.beginPath();ctx.arc(c.dir*(5+st*1.2),-5,1.4,0,7);ctx.fill();ctx.stroke()}
+  if(s==='bridge'){const k=BR[c.b%6];ctx.fillStyle=`rgb(${k})`;ctx.fillRect(c.dir*4-1.6,-5,3.2,1.8)}
+  if(s==='shrug'){ctx.fillStyle='#4a2f1f';ctx.font='700 6px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText('?',0,-13)}
+  if(s==='bub'){ctx.fillStyle='rgba(190,235,255,.35)';ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=.7;ctx.beginPath();ctx.arc(0,-5,8.5,0,7);ctx.fill();ctx.stroke();
+    ctx.beginPath();ctx.arc(0,-5,6.5,3.6,4.4);ctx.stroke()}
+  if(hl){ctx.strokeStyle='#fff';ctx.lineWidth=1;ctx.setLineDash([2,1.5]);ctx.beginPath();ctx.arc(0,-5,8.5,0,7);ctx.stroke();ctx.setLineDash([])}
+  ctx.restore()}
+function draw(now){
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
+  if(!L)return;
+  ctx.setTransform(S,0,0,S,0,0);
+  if(dirty){tctx.putImageData(img,0,0);dirty=false}
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(terr,0,0);
+  for(const [x,y,w,h] of L.water||[]){ctx.fillStyle='rgba(50,140,255,.72)';ctx.beginPath();ctx.moveTo(x,y+h);
+    for(let i=0;i<=w;i+=2)ctx.lineTo(x+i,y+Math.sin((x+i)/6+now/300)*1.2);ctx.lineTo(x+w,y+h);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.5)';for(let i=4;i<w-4;i+=12)dot(x+i+Math.sin(now/500+i)*2,y+5,2.5,.5)}
+  drawExit(now);
+  const hv=running&&!paused?pick(px,py):null;
+  for(const c of crit)if(c.s!=='home'&&c.s!=='gone')drawCrit(c,c===hv);
+  drawEnt();
+  for(const p of parts){ctx.globalAlpha=Math.min(1,p.l/10);
+    if(p.t==='dirt'){ctx.fillStyle='#8a5a34';ctx.fillRect(p.x,p.y,1.2,1.2)}
+    else if(p.t==='heart'){ctx.fillStyle='#ff5d73';heart(p.x,p.y,2)}
+    else{ctx.fillStyle='#fff';dot(p.x,p.y,1,1)}}
+  ctx.globalAlpha=1;
+  if(paused&&running){ctx.fillStyle='rgba(20,34,79,.35)';ctx.fillRect(0,0,W,H);ctx.fillStyle='#fff';ctx.font='700 28px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillText('Paused',W/2,H/2+8)}}
+
+/* ---------- UI ---------- */
+const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+$('skills').innerHTML=SK.map(([k,n],i)=>`<button class="sk" id="sk-${k}" data-k="${k}" aria-label="${n} (key ${i+1})" title="${n}: ${ABOUT[k]}">${svg(ICON[k])}<span>${n}</span><span class="n" id="n-${k}">0</span></button>`).join('');
+function skillsUI(){for(const [k] of SK){const b=$('sk-'+k);b.disabled=!(left[k]>0);b.classList.toggle('sel',sel===k);$('n-'+k).textContent=left[k]}}
+const maxO=()=>L.oops??5;
+function hud(){$('home').textContent=saved;$('oops').textContent=Math.min(bonks,maxO());$('maxo').textContent=maxO()}
+function ctrlUI(){$('bPause').classList.toggle('on',paused);$('bFast').classList.toggle('on',fast);$('bSound').classList.toggle('on',mute);
+  $('bPause').innerHTML=svg(paused?'M7 4l13 8-13 8z':'M8 5v14M16 5v14');$('bPause').setAttribute('aria-label',paused?'Play':'Pause')}
+const stars=n=>'★'.repeat(n)+'☆'.repeat(3-n);
+function show(h){ov.innerHTML=h;ov.hidden=false;running=false;const b=ov.querySelector('.btn');if(b)b.focus({preventScroll:true})}
+function hide(){ov.hidden=true;running=true}
+function titleScreen(){show(`<div class="card"><h2>Make It Marmot!</h2><p>Marmots always follow the one in front, even into a pond! Pick a helper, then tap a marmot to give it a job. Can you get everyone home to the burrow?</p>
+  <div class="grid">${LV.map((l,i)=>`<button class="lvb" data-act="lvl" data-i="${i}" aria-label="Level ${i+1}, ${l.name}"><b>${i+1}</b><span class="stars">${stars(best[i]||0)}</span></button>`).join('')}</div></div>`)}
+function intro(){
+  const seen=new Set(LV.slice(0,lv).flatMap(l=>Object.keys(l.sk)));
+  const nw=Object.keys(L.sk).filter(k=>!seen.has(k));
+  show(`<div class="card"><p class="kick">Level ${lv+1}</p><h2>${L.name}</h2><p>${L.hint}</p>
+  ${nw.length?`<p>${nw.map(k=>`<span class="new">New: ${SK.find(s=>s[0]===k)[1]}</span> ${ABOUT[k]}`).join('<br>')}</p>`:''}
+  <p>Get <b>${L.need}</b> of ${L.n} marmots home. You have <b>${maxO()}</b> rescue bubbles for oopses.</p>
+  <div class="row"><button class="btn" data-act="go">Let's go!</button><button class="btn alt" data-act="menu">Levels</button></div></div>`)}
+function win(){
+  const n=bonks===0?3:bonks<=2?2:1;best[lv]=Math.max(best[lv]||0,n);try{localStorage.setItem('marmot-stars',JSON.stringify(best))}catch(e){}
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.15),i*120));
+  const last=lv===LV.length-1;
+  show(`<div class="card"><div class="stars big">${stars(n)}</div><h2>${last?'You did them all!':'Hooray!'}</h2><p>${saved} marmots got home${bonks?`, with ${bonks} oops`:' with no oops at all'}.${n<3?' Finish with no oops for 3 stars.':''}</p>
+  <div class="row">${last?'':'<button class="btn" data-act="next">Next level</button>'}<button class="btn alt" data-act="again">Play again</button><button class="btn alt" data-act="menu">Levels</button></div></div>`)}
+function lose(){const gone=crit.filter(c=>c.away).length;show(`<div class="card"><h2>So close!</h2><p>${gone?`The rescue bubbles ran out, and ${gone} marmot${gone>1?'s':''} floated off into the sky. `:''}You needed ${L.need} marmots home. Want to try again?</p>
+  <div class="row"><button class="btn" data-act="again">Try again</button><button class="btn alt" data-act="menu">Levels</button></div></div>`)}
+ov.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;sfx('pick');
+  if(a==='lvl'){load(+b.dataset.i);intro()}else if(a==='go')hide();else if(a==='next'){load(lv+1);intro()}else if(a==='again'){load(lv);hide()}else if(a==='menu')titleScreen()});
+$('skills').addEventListener('click',e=>{const b=e.target.closest('.sk');if(!b||b.disabled)return;sel=b.dataset.k;sfx('pick');skillsUI()});
+$('bPause').onclick=()=>{paused=!paused;ctrlUI()};
+$('bFast').onclick=()=>{fast=!fast;ctrlUI()};
+$('bRestart').onclick=()=>{load(lv);hide()};
+$('bMenu').onclick=()=>titleScreen();
+$('bSound').onclick=()=>{mute=!mute;ctrlUI()};
+const toL=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
+cv.addEventListener('pointermove',e=>{[px,py]=toL(e)});
+cv.addEventListener('pointerleave',()=>{px=py=-99});
+cv.addEventListener('pointerdown',e=>{[px,py]=toL(e);if(!running||paused)return;const c=pick(px,py);if(c)assign(c,sel)});
+addEventListener('keydown',e=>{if(!running)return;const i=+e.key;
+  if(i>=1&&i<=SK.length){const k=SK[i-1][0];if(left[k]>0){sel=k;skillsUI()}}
+  else if(e.key===' '){e.preventDefault();paused=!paused;ctrlUI()}
+  else if(e.key==='f'){fast=!fast;ctrlUI()}});
+
+/* ---------- sound ---------- */
+let ac=null;
+function tone(a,b,d,type){if(mute)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
+  o.type=type||'triangle';o.frequency.setValueAtTime(a,n);o.frequency.exponentialRampToValueAtTime(b,n+d);
+  g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+d+.05);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d+.06)}catch(e){}}
+function sfx(t){const f={pop:[500,900,.08],home:[660,1320,.16],bonk:[420,180,.25,'sine'],pick:[700,760,.05],hop:[380,820,.14]}[t];tone(...f)}
+
+/* ---------- loop ---------- */
+function fit(){const r=cv.getBoundingClientRect();const dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.max(W,Math.round(r.width*dpr));cv.height=Math.round(cv.width*H/W);S=cv.width/W;drawBg()}
+const ro=new ResizeObserver(fit);ro.observe(cv);
+let last=performance.now(),acc=0;
+function frame(now){const dt=Math.min(100,now-last);last=now;
+  if(running&&!paused&&L){acc+=dt*(fast?3:1);while(acc>=33){step();acc-=33}}
+  draw(now);requestAnimationFrame(frame)}
+function start(d){load(Math.min(LV.length-1,d&&d.lv|0||0));if(d&&d.lv!=null)intro();else titleScreen();fit();requestAnimationFrame(frame)}
+window.claude?.hot?.snapshot(()=>({lv}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??null);
+}
+</script>
+</body>
+</html>
