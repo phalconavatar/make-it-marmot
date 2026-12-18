@@ -8,7 +8,7 @@ A cheerful puzzle game for kids. A line of marmots drops out of a cloud and foll
 
 ## Play
 
-**Live:** LIVE_LINK
+**Live:** https://phalconavatar.github.io/make-it-marmot/
 
 **On your computer:** download this folder and double-click `index.html`. No install needed.
 
