@@ -29,6 +29,7 @@ canvas{display:block;width:100%;height:100%;cursor:pointer}
 .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.row+p{margin-top:14px}
 .btn{font:inherit;font-weight:700;font-size:18px;min-height:48px;padding:8px 22px;border:3px solid var(--frame);border-radius:999px;background:var(--coral);color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--frame)}
 .btn.alt{background:var(--card);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 4px 0 var(--frame)}
 .btn:active,.sk:active,.ic:active,.lvb:active{transform:translateY(3px);box-shadow:0 1px 0 var(--frame)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:8px;margin:8px 0 2px}
 .lvb{font:inherit;display:flex;flex-direction:column;align-items:center;padding:6px 2px;min-height:60px;border:3px solid var(--frame);border-radius:16px;background:var(--toy);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--frame)}
@@ -157,7 +158,7 @@ const inWater=(x,y)=>(L.water||[]).some(([a,b,w,h])=>x>=a&&x<a+w&&y>=b&&y<b+h);
 function load(i){
   lv=i;L=LV[i];mask.fill(0);
   L.build((x,y,w,h,t)=>{for(let yy=y;yy<y+h;yy++)for(let xx=x;xx<x+w;xx++)if(xx>=0&&xx<W&&yy>=0&&yy<H)mask[yy*W+xx]=t});
-  colorize();crit=[];parts=[];spawned=0;saved=0;bonks=0;tick=0;nextSpawn=30;over=false;paused=false;
+  colorize();crit=[];parts=[];spawned=0;saved=0;bonks=0;tick=0;nextSpawn=30;over=false;paused=false;fast=false;
   left=Object.fromEntries(SK.map(([k])=>[k,L.sk[k]||0]));
   sel=(SK.find(([k])=>left[k]>0)||[null])[0];wig=new Set(newSkills(i));
   $('lvname').textContent=`Level ${i+1}: ${L.name}`;$('hint').textContent=L.hint;$('need').textContent=L.need;
@@ -445,7 +446,9 @@ function drawDemo(now){
     const a=Math.min(1,t/.3,(D.P-t)/.3);if(a<1){ctx.fillStyle=`rgba(255,255,255,${1-a})`;ctx.fillRect(0,0,DW,DH)}
   }finally{ctx=saved}}
 function newSkills(i){const seen=new Set(LV.slice(0,i).flatMap(l=>Object.keys(l.sk)));return Object.keys(LV[i].sk).filter(k=>!seen.has(k))}
-function say(){try{speechSynthesis.cancel();const nw=newSkills(lv);
+let saidAt=-1e9;const SAY_WAIT=60000;
+function sayLock(){const b=ov.querySelector('[data-act=say]'),w=saidAt+SAY_WAIT-performance.now();if(!b)return;b.disabled=w>0;if(w>0)setTimeout(sayLock,w+50)}
+function say(){if(performance.now()-saidAt<SAY_WAIT)return;saidAt=performance.now();sayLock();try{speechSynthesis.cancel();const nw=newSkills(lv);
   const u=new SpeechSynthesisUtterance(`${L.name}. ${L.hint} ${nw.map(k=>`New helper: ${SK.find(s=>s[0]===k)[1]}. It ${ABOUT[k]}.`).join(' ')} Get ${L.need} marmots home.`);
   u.rate=.92;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
 const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
@@ -474,7 +477,7 @@ function intro(){
   ${nw.length?`<p>${nw.map(k=>`<span class="new">New: ${SK.find(s=>s[0]===k)[1]}</span> ${ABOUT[k]}`).join('<br>')}</p>`:''}
   <p>Get <b>${L.need}</b> of ${L.n} marmots home. You have <b>${maxO()}</b> rescue bubbles for oopses.</p>
   </div>`);
-  if(list.length)demo={list,i:0,start:performance.now()}}
+  sayLock();if(list.length)demo={list,i:0,start:performance.now()}}
 function win(){
   const n=bonks===0?3:bonks<=2?2:1;best[lv]=Math.max(best[lv]||0,n);try{localStorage.setItem('marmot-stars',JSON.stringify(best))}catch(e){}
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,f,.15),i*120));
